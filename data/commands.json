@@ -1,0 +1,53 @@
+{
+    "commands": [
+        {
+            "name": "exchange show ",
+            "description": "Show the exchange rate for a specified exchange code.",
+            "parameters": [
+                {
+                    "name": "exchange_code",
+                    "description": "The exchange code for e.g., HKG, TYO, etc.",
+                    "type": "string"
+                }
+            ]
+        },
+        {
+            "name": "session list",
+            "description": "List all active sessions.",
+            "parameters": []
+        },
+        {
+            "name": "session disconnect <session_id>",
+            "description": "Disconnect a specific session by its ID.",
+            "parameters": [
+                {
+                    "name": "session_id",
+                    "description": "The ID of the session to disconnect.",
+                    "type": "string"
+                }
+            ]
+        },
+        {
+            "name": "session disconnect all",
+            "description": "Disconnect all active sessions.",
+            "parameters": []
+        },
+        {
+            "name": "order cancel <order_id>",
+            "description": "Cancel a specific order by its ID.",
+            "parameters": [
+                {
+                    "name": "order_id",
+                    "description": "The ID of the order to cancel.",
+                    "type": "string"
+                }
+            ],
+            "flags": [
+                {
+                    "name": "--force",
+                    "description": "Force cancel the order without confirmation."
+                }
+            ]
+        }
+    ]
+}
