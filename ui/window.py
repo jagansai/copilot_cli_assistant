@@ -2,11 +2,14 @@ import os
 import tempfile
 import threading
 import tkinter as tk
+from tkinter import filedialog, messagebox
 
+from app import kb_store
 from app.copilot_runner import run_copilot
 from app.prompt_builder import build_prompt
 from app.sanitizer import clean_output
 from ui.controls_row import ControlsRow
+from ui.settings_window import SettingsWindow
 from ui.input_panel import InputPanel
 from ui.output_panel import OutputPanel
 from ui.status_bar import StatusBar
@@ -28,6 +31,7 @@ class CopilotApp(tk.Tk):
 
         self._build_ui()
         self.protocol("WM_DELETE_WINDOW", self._on_close)
+        self.after(200, self._check_kb)
 
     # ------------------------------------------------------------------
     # Layout
@@ -46,7 +50,7 @@ class CopilotApp(tk.Tk):
         self._status = StatusBar(self)
         self._status.grid(row=1, column=0, sticky="ew", padx=14, pady=(0, 1))
 
-        self._controls = ControlsRow(self)
+        self._controls = ControlsRow(self, on_settings=self._open_settings)
         self._controls.grid(row=2, column=0, sticky="ew", padx=10, pady=(0, 2))
 
         self._input = InputPanel(self, on_submit=self._on_submit)
@@ -82,6 +86,32 @@ class CopilotApp(tk.Tk):
         self._status.stop()
         self._output.append(answer=answer)
         self._input.set_busy(False)
+
+    def _check_kb(self):
+        if kb_store.kb_exists():
+            return
+        messagebox.showinfo(
+            "Knowledge Base Required",
+            "No knowledge base file found.\n\nPlease select a JSON KB file to load into Copilot CLI Assistant.",
+            parent=self,
+        )
+        src = filedialog.askopenfilename(
+            title="Select KB file",
+            filetypes=[("JSON files", "*.json"), ("All files", "*.*")],
+            parent=self,
+        )
+        if src:
+            kb_store.save_kb(src)
+            self._controls.refresh_path()
+        else:
+            messagebox.showwarning(
+                "No KB Loaded",
+                "No KB file was selected. You can load one at any time via ⚙ Settings.",
+                parent=self,
+            )
+
+    def _open_settings(self):
+        SettingsWindow(self, on_kb_changed=self._controls.refresh_path)
 
     def _on_close(self):
         try:

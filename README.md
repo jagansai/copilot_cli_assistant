@@ -23,7 +23,7 @@ This is a **proof-of-concept (POC)** that demonstrates how to drive the Copilot 
 ## Project structure
 
 ```
-copilot_sdk_samples/
+copilot_cli_assistant/
 ├── main.py                  # Entry point
 ├── app/
 │   ├── copilot_runner.py    # Subprocess wrapper for the Copilot CLI
@@ -66,13 +66,23 @@ copilot --version
 
    ```bash
    git clone <repo-url>
-   cd copilot_sdk_samples
+   cd copilot_cli_assistant
    ```
 
 2. **Run the app**
 
-   ```bash
+   **Windows (PowerShell):**
+   ```powershell
+   .\run.ps1
+   ```
+   or
+   ```powershell
    python main.py
+   ```
+
+   **macOS / Linux** (after `chmod +x main.py`):
+   ```bash
+   ./main.py
    ```
 
 3. **Ask a question** — type your prompt in the input box and press **Enter** or click **Submit**.
@@ -105,8 +115,40 @@ Session history (temp file, deleted on close)
 
 ---
 
+## Building a standalone executable (Windows)
+
+You can package the app into a single `.exe` using [PyInstaller](https://pyinstaller.org) — no Python installation required on the target machine.
+
+1. **Install PyInstaller** (once):
+
+   ```powershell
+   pip install pyinstaller
+   ```
+
+2. **Build:**
+
+   ```powershell
+   .\build.ps1
+   ```
+
+   The script calls PyInstaller with the correct flags and bundles `data/commands.json` and `resources/`. The finished binary lands at:
+
+   ```
+   dist\CopilotCLIAssistant.exe
+   ```
+
+3. **Run:**
+
+   ```powershell
+   .\dist\CopilotCLIAssistant.exe
+   ```
+
+> **Note:** The exe still requires the GitHub Copilot CLI (`copilot`) to be on the system `PATH` — it only bundles the Python app, not the CLI itself.
+
+---
+
 ## Limitations
 
 - This is a POC — error handling is minimal and there is no authentication flow built in (the CLI handles auth).
 - The subprocess approach adds latency compared to a direct API integration.
-- History is ephemeral (temp file) and is not persisted across sessions.
+- History is not persisted across sessions.
